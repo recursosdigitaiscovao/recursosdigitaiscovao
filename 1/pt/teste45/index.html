@@ -1,1 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Laboratório de Experiências - 1.º Ano</title>
+    <!-- Tailwind CSS para estilização rápida e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes Google para aspeto infantil e legível -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0fdf4; /* Fundo suave esverdeado */
+            overscroll-behavior: none;
+        }
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        /* Efeito de profundidade 3D realista nos botões */
+        .btn-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 5px 0 #15803d;
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #15803d;
+        }
+        .btn-blue-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 5px 0 #1d4ed8;
+        }
+        .btn-blue-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #1d4ed8;
+        }
+        .btn-orange-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 5px 0 #c2410c;
+        }
+        .btn-orange-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #c2410c;
+        }
+        /* Estilização para as caixas de seleção personalizadas */
+        .custom-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 14px;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none">
 
+    <script>
+        // Efeitos sonoros gerados dinamicamente com Web Audio API
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'click') {
+                osc.frequency.setValueAtTime(450, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(850, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } else if (type === 'success') {
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08); // E5
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.16); // G5
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'error') {
+                osc.frequency.setValueAtTime(250, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(120, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'perfect') {
+                // Fanfarra de vitória
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.15);
+                osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.5);
+            }
+        }
+    </script>
+
+    <!-- HEADER / CABEÇALHO (Template 1) -->
+    <header class="bg-emerald-600 text-white px-3 py-2 flex items-center justify-between shadow-md relative z-40 h-[60px] shrink-0">
+        <div class="flex items-center space-x-2">
+            <!-- Hambúrguer Menu Button -->
+            <button onclick="toggleSidebar(); playSound('click')" class="p-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 transition focus:outline-none">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+            
+            <!-- Ícone antes do título (Template 1) -->
+            <div class="flex items-center space-x-1.5">
+                <svg class="w-6 h-6 text-yellow-300 animate-bounce" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M7 2a1 1 0 00-.707.293l-4 4a1 1 0 000 1.414l4 4a1 1 0 001.414 0l4-4a1 1 0 000-1.414l-4-4A1 1 0 007 2zM5 7a1 1 0 112 0 1 1 0 01-2 0zm7-3a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0V8h-1a1 1 0 110-2h1V5a1 1 0 011-1z" clip-rule="evenodd"></path>
+                </svg>
+                <h1 class="title-font text-sm md:text-lg tracking-wide select-none">Laboratório 1.º Ano</h1>
+            </div>
+        </div>
+
+        <!-- Botões de Controlo (Fullscreen e Voltar 3D) -->
+        <div class="flex items-center space-x-2">
+            <button onclick="toggleFullscreen(); playSound('click')" class="hidden md:flex p-1.5 bg-emerald-700 hover:bg-emerald-800 rounded-lg text-white" title="Ecrã Inteiro">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4h4m12 4V4h-4M4 16v4h4m12-4v4h-4"></path></svg>
+            </button>
+            
+            <!-- Botão Voltar 3D (Template 1) -->
+            <a href="../" onclick="playSound('click')" class="btn-orange-3d bg-orange-500 hover:bg-orange-600 text-white font-bold py-1 px-3 rounded-full text-xs border-b-4 border-orange-700 block select-none">
+                ← Voltar
+            </a>
+        </div>
+    </header>
+
+    <!-- SIDEBAR LATERAL COM ANOS DE ESCOLARIDADE (Template 1) -->
+    <div id="sidebar" class="fixed top-0 left-0 h-full w-64 bg-white shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="bg-emerald-600 text-white p-4 flex items-center justify-between">
+            <h2 class="title-font text-lg">Navegação</h2>
+            <button onclick="toggleSidebar(); playSound('click')" class="text-white hover:text-emerald-200 focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        
+        <nav class="flex-1 p-3 space-y-2 overflow-y-auto">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Ano de Escolaridade</p>
+            
+            <a href="../../1/" class="flex items-center space-x-2 p-2.5 rounded-xl bg-emerald-50 text-emerald-800 font-bold border-2 border-emerald-400 hover:bg-emerald-100 transition text-sm">
+                <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shadow">1º</span>
+                <span>1.º Ano (Ativo)</span>
+            </a>
+            <a href="../../2/" class="flex items-center space-x-2 p-2.5 rounded-xl bg-gray-50 text-gray-700 font-semibold border border-gray-200 hover:bg-gray-100 transition text-sm">
+                <span class="w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-xs font-bold shadow">2º</span>
+                <span>2.º Ano</span>
+            </a>
+            <a href="../../3/" class="flex items-center space-x-2 p-2.5 rounded-xl bg-gray-50 text-gray-700 font-semibold border border-gray-200 hover:bg-gray-100 transition text-sm">
+                <span class="w-6 h-6 rounded-full bg-yellow-500 text-white flex items-center justify-center text-xs font-bold shadow">3º</span>
+                <span>3.º Ano</span>
+            </a>
+            <a href="../../4/" class="flex items-center space-x-2 p-2.5 rounded-xl bg-gray-50 text-gray-700 font-semibold border border-gray-200 hover:bg-gray-100 transition text-sm">
+                <span class="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs font-bold shadow">4º</span>
+                <span>4.º Ano</span>
+            </a>
+        </nav>
+        
+        <div class="p-3 bg-gray-50 border-t border-gray-100 text-center text-[10px] text-gray-400 font-bold">
+            Recursos Digitais EB1/PE do Covão
+        </div>
+    </div>
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden transition-opacity"></div>
+
+    <!-- ÁREA DO JOGO (Desenho ultra-eficiente para não requerer scroll) -->
+    <main class="flex-1 flex flex-col items-center justify-start p-2 relative bg-gradient-to-b from-teal-50 to-green-100 overflow-hidden">
+        
+        <div id="game-container" class="w-full h-[calc(100vh-120px)] max-w-[850px] bg-white rounded-2xl border-3 border-emerald-500 shadow-xl relative flex flex-col overflow-hidden">
+            
+            <!-- Barra de Progresso Compacta -->
+            <div class="h-9 bg-emerald-50 border-b border-emerald-200 px-3 flex items-center justify-between shrink-0">
+                <div class="flex items-center space-x-2">
+                    <span class="text-[11px] font-bold text-emerald-800 uppercase">Experiências:</span>
+                    <div class="flex space-x-1">
+                        <div id="dot-level-1" class="w-3.5 h-3.5 rounded-full bg-emerald-500 border border-emerald-600"></div>
+                        <div id="dot-level-2" class="w-3.5 h-3.5 rounded-full bg-gray-300 border border-gray-400"></div>
+                    </div>
+                </div>
+                <div class="bg-emerald-500 text-white text-[11px] font-bold py-0.5 px-2 rounded-full">
+                    Pontuação: <span id="current-score">0</span>
+                </div>
+            </div>
+
+            <!-- NÍVEL 1: SELEÇÃO DE LACUNAS (Física e Magnetismo) -->
+            <div id="level-1" class="flex-1 flex flex-col p-2 md:p-3 min-h-0 justify-between">
+                <!-- Título e Introdução Otimizados -->
+                <div class="text-center mb-1 shrink-0">
+                    <h2 class="title-font text-sm md:text-lg text-emerald-800">Frases Lacunadas: Física 🧲</h2>
+                    <p class="text-[10px] md:text-xs text-gray-500 font-semibold">Completa as conclusões científicas corretas!</p>
+                </div>
+
+                <!-- Lista de frases em cartões altamente legíveis e adaptáveis a mobile vertical -->
+                <div class="flex-1 flex flex-col justify-center space-y-1.5 min-h-0 overflow-y-auto px-1 py-1">
+                    
+                    <!-- Cartão 1: Cortiça -->
+                    <div class="bg-amber-50/50 border border-amber-200 rounded-xl p-2 md:p-3 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center space-x-2 md:space-x-3 flex-1 min-h-[40px]">
+                            <span class="text-xl md:text-2xl shrink-0">🪵</span>
+                            <p class="text-xs md:text-sm text-gray-700 font-semibold leading-snug">
+                                A rolha de cortiça na água <span class="inline-block relative">
+                                    <select id="sel-cork" class="custom-select bg-white border border-emerald-400 text-emerald-900 font-bold py-1 px-5 pr-7 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer">
+                                        <option value="">...</option>
+                                        <option value="flutua">flutua</option>
+                                        <option value="afunda">afunda</option>
+                                    </select>
+                                </span> porque é leve.
+                            </p>
+                        </div>
+                        <span id="badge-cork" class="text-lg md:text-xl shrink-0 ml-2">❓</span>
+                    </div>
+
+                    <!-- Cartão 2: Pedra -->
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-2 md:p-3 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center space-x-2 md:space-x-3 flex-1 min-h-[40px]">
+                            <span class="text-xl md:text-2xl shrink-0">🪨</span>
+                            <p class="text-xs md:text-sm text-gray-700 font-semibold leading-snug">
+                                A pedra de basalto na água <span class="inline-block relative">
+                                    <select id="sel-rock" class="custom-select bg-white border border-emerald-400 text-emerald-900 font-bold py-1 px-5 pr-7 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer">
+                                        <option value="">...</option>
+                                        <option value="flutua">flutua</option>
+                                        <option value="afunda">afunda</option>
+                                    </select>
+                                </span> porque é pesada.
+                            </p>
+                        </div>
+                        <span id="badge-rock" class="text-lg md:text-xl shrink-0 ml-2">❓</span>
+                    </div>
+
+                    <!-- Cartão 3: Íman -->
+                    <div class="bg-red-50/50 border border-red-150 rounded-xl p-2 md:p-3 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center space-x-2 md:space-x-3 flex-1 min-h-[40px]">
+                            <span class="text-xl md:text-2xl shrink-0">🧲</span>
+                            <p class="text-xs md:text-sm text-gray-700 font-semibold leading-snug">
+                                O clipe de metal <span class="inline-block relative">
+                                    <select id="sel-magnet" class="custom-select bg-white border border-emerald-400 text-emerald-900 font-bold py-1 px-4 pr-7 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer">
+                                        <option value="">...</option>
+                                        <option value="sim">é atraído</option>
+                                        <option value="nao">não é atraído</option>
+                                    </select>
+                                </span> pelo íman.
+                            </p>
+                        </div>
+                        <span id="badge-magnet" class="text-lg md:text-xl shrink-0 ml-2">❓</span>
+                    </div>
+
+                    <!-- Cartão 4: Lápis -->
+                    <div class="bg-yellow-50/40 border border-yellow-200 rounded-xl p-2 md:p-3 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center space-x-2 md:space-x-3 flex-1 min-h-[40px]">
+                            <span class="text-xl md:text-2xl shrink-0">✏️</span>
+                            <p class="text-xs md:text-sm text-gray-700 font-semibold leading-snug">
+                                O lápis de madeira <span class="inline-block relative">
+                                    <select id="sel-pencil" class="custom-select bg-white border border-emerald-400 text-emerald-900 font-bold py-1 px-4 pr-7 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer">
+                                        <option value="">...</option>
+                                        <option value="sim">é atraído</option>
+                                        <option value="nao">não é atraído</option>
+                                    </select>
+                                </span> pelo íman.
+                            </p>
+                        </div>
+                        <span id="badge-pencil" class="text-lg md:text-xl shrink-0 ml-2">❓</span>
+                    </div>
+
+                </div>
+
+                <!-- Painel de Feedback e Botão Verificar -->
+                <div class="mt-1.5 flex items-center justify-between bg-emerald-50 p-1.5 md:p-2 rounded-xl border border-emerald-100 shrink-0">
+                    <span id="feedback-l1" class="text-[11px] md:text-xs font-bold text-emerald-800">💡 Escolhe a resposta certa para cada lacuna!</span>
+                    <div class="flex space-x-2">
+                        <button onclick="checkLevel1(); playSound('click')" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-1 px-3 rounded-full text-xs border-b-4 border-emerald-700">
+                            Verificar ✔️
+                        </button>
+                        <button id="btn-next-level" class="hidden btn-blue-3d bg-blue-500 hover:bg-blue-600 text-white font-bold py-1 px-3 rounded-full text-xs border-b-4 border-blue-700" onclick="startLevel2()">
+                            Seguinte 👉
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NÍVEL 2: SELEÇÃO DE LACUNAS (Química, Estados da Matéria) -->
+            <div id="level-2" class="hidden flex-1 flex flex-col p-2 md:p-3 min-h-0 justify-between">
+                <div class="text-center mb-1 shrink-0">
+                    <h2 class="title-font text-sm md:text-lg text-emerald-800">Frases Lacunadas: Matéria e Luz 🧪</h2>
+                    <p class="text-[10px] md:text-xs text-gray-500 font-semibold">Completa as conclusões das experiências químicas!</p>
+                </div>
+
+                <!-- Lista de frases do Nível 2 -->
+                <div class="flex-1 flex flex-col justify-center space-y-1.5 min-h-0 overflow-y-auto px-1 py-1">
+                    
+                    <!-- Cartão 5: Açúcar -->
+                    <div class="bg-blue-50/50 border border-blue-200 rounded-xl p-2 md:p-3 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center space-x-2 md:space-x-3 flex-1 min-h-[40px]">
+                            <span class="text-xl md:text-2xl shrink-0">🧂</span>
+                            <p class="text-xs md:text-sm text-gray-700 font-semibold leading-snug">
+                                O açúcar na água <span class="inline-block relative">
+                                    <select id="sel-sugar" class="custom-select bg-white border border-emerald-400 text-emerald-900 font-bold py-1 px-4 pr-7 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer">
+                                        <option value="">...</option>
+                                        <option value="dissolve">dissolve-se</option>
+                                        <option value="nao-dissolve">não se dissolve</option>
+                                    </select>
+                                </span> (é solúvel).
+                            </p>
+                        </div>
+                        <span id="badge-sugar" class="text-lg md:text-xl shrink-0 ml-2">❓</span>
+                    </div>
+
+                    <!-- Cartão 6: Areia -->
+                    <div class="bg-yellow-50/50 border border-yellow-250 rounded-xl p-2 md:p-3 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center space-x-2 md:space-x-3 flex-1 min-h-[40px]">
+                            <span class="text-xl md:text-2xl shrink-0">🏖️</span>
+                            <p class="text-xs md:text-sm text-gray-700 font-semibold leading-snug">
+                                A areia na água <span class="inline-block relative">
+                                    <select id="sel-sand" class="custom-select bg-white border border-emerald-400 text-emerald-900 font-bold py-1 px-4 pr-7 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer">
+                                        <option value="">...</option>
+                                        <option value="dissolve">dissolve-se</option>
+                                        <option value="nao-dissolve">não se dissolve</option>
+                                    </select>
+                                </span> (é insolúvel).
+                            </p>
+                        </div>
+                        <span id="badge-sand" class="text-lg md:text-xl shrink-0 ml-2">❓</span>
+                    </div>
+
+                    <!-- Cartão 7: Luz (Vidro) -->
+                    <div class="bg-sky-50/50 border border-sky-200 rounded-xl p-2 md:p-3 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center space-x-2 md:space-x-3 flex-1 min-h-[40px]">
+                            <span class="text-xl md:text-2xl shrink-0">👓</span>
+                            <p class="text-xs md:text-sm text-gray-700 font-semibold leading-snug">
+                                O vidro é <span class="inline-block relative">
+                                    <select id="sel-glass" class="custom-select bg-white border border-emerald-400 text-emerald-900 font-bold py-1 px-4 pr-7 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer">
+                                        <option value="">...</option>
+                                        <option value="transparente">transparente</option>
+                                        <option value="opaco">opaco</option>
+                                    </select>
+                                </span> e deixa passar a luz.
+                            </p>
+                        </div>
+                        <span id="badge-glass" class="text-lg md:text-xl shrink-0 ml-2">❓</span>
+                    </div>
+
+                    <!-- Cartão 8: Luz (Cartolina) -->
+                    <div class="bg-purple-50/40 border border-purple-200 rounded-xl p-2 md:p-3 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center space-x-2 md:space-x-3 flex-1 min-h-[40px]">
+                            <span class="text-xl md:text-2xl shrink-0">📁</span>
+                            <p class="text-xs md:text-sm text-gray-700 font-semibold leading-snug">
+                                A cartolina é <span class="inline-block relative">
+                                    <select id="sel-paper" class="custom-select bg-white border border-emerald-400 text-emerald-900 font-bold py-1 px-4 pr-7 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer">
+                                        <option value="">...</option>
+                                        <option value="transparente">transparente</option>
+                                        <option value="opaco">opaco</option>
+                                    </select>
+                                </span> e não deixa passar a luz.
+                            </p>
+                        </div>
+                        <span id="badge-paper" class="text-lg md:text-xl shrink-0 ml-2">❓</span>
+                    </div>
+
+                </div>
+
+                <!-- Painel de Feedback e Botão Concluir -->
+                <div class="mt-1.5 flex items-center justify-between bg-emerald-50 p-1.5 md:p-2 rounded-xl border border-emerald-100 shrink-0">
+                    <span id="feedback-l2" class="text-[11px] md:text-xs font-bold text-emerald-800">💡 Preenche todas as lacunas do laboratório!</span>
+                    <div class="flex space-x-2">
+                        <button onclick="checkLevel2(); playSound('click')" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-1 px-3 rounded-full text-xs border-b-4 border-emerald-700">
+                            Verificar ✔️
+                        </button>
+                        <button id="btn-finish" class="hidden btn-blue-3d bg-blue-500 hover:bg-blue-600 text-white font-bold py-1 px-3 rounded-full text-xs border-b-4 border-blue-700" onclick="finishGame()">
+                            Terminar 🎉
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TELA DE SUCESSO FINAL -->
+            <div id="success-screen" class="hidden flex-1 flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-yellow-50 to-emerald-50">
+                <div class="animate-bounce mb-2 text-4xl md:text-5xl">🏆</div>
+                <h2 class="title-font text-lg md:text-2xl text-emerald-800 mb-1">Cientista Maravilhoso!</h2>
+                <p class="text-xs md:text-sm text-gray-600 font-medium mb-3">Concluíste as lacunas das experiências com distinção!</p>
+                
+                <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-sm inline-block mb-3">
+                    <span class="block text-gray-400 text-[9px] font-bold uppercase">Pontuação Final</span>
+                    <span id="final-score" class="title-font text-2xl md:text-3xl text-emerald-600">0</span>
+                    <span class="block text-emerald-800 font-bold text-[9px] mt-0.5">Ganhaste a medalha de ouro! 🥇</span>
+                </div>
+
+                <div>
+                    <button class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-1.5 px-5 rounded-full border-b-4 border-emerald-700 transition text-xs" onclick="restartGame()">
+                        Jogar Novamente 🔄
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER / RODAPÉ (Template 1) -->
+    <footer class="bg-emerald-800 text-white py-1.5 px-3 flex items-center justify-between text-[10px] md:text-xs h-[35px] relative z-40 shadow-inner shrink-0">
+        <div>
+            <span>EB1/PE do Covão</span>
+        </div>
+        <div class="flex items-center space-x-1 text-emerald-200 font-semibold">
+            <span>© 2026 Recursos Digitais</span>
+        </div>
+    </footer>
+
+    <!-- LÓGICA DO JOGO -->
+    <script>
+        let score = 0;
+        const currentScoreSpan = document.getElementById('current-score');
+        const finalScoreSpan = document.getElementById('final-score');
+        
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        
+        const level1 = document.getElementById('level-1');
+        const level2 = document.getElementById('level-2');
+        const successScreen = document.getElementById('success-screen');
+        const dotL1 = document.getElementById('dot-level-1');
+        const dotL2 = document.getElementById('dot-level-2');
+
+        // Controlo da barra lateral navigation
+        function toggleSidebar() {
+            sidebar.classList.toggle('-translate-x-full');
+            sidebarOverlay.classList.toggle('hidden');
+        }
+
+        // Suporte a Ecrã Inteiro
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Erro Fullscreen: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Sistema de Validação - Nível 1
+        function checkLevel1() {
+            const selectCork = document.getElementById('sel-cork').value;
+            const selectRock = document.getElementById('sel-rock').value;
+            const selectMagnet = document.getElementById('sel-magnet').value;
+            const selectPencil = document.getElementById('sel-pencil').value;
+
+            // Elementos visuais de validação (Badges)
+            const badgeCork = document.getElementById('badge-cork');
+            const badgeRock = document.getElementById('badge-rock');
+            const badgeMagnet = document.getElementById('badge-magnet');
+            const badgePencil = document.getElementById('badge-pencil');
+
+            let allCorrect = true;
+            let currentLevelScore = 0;
+
+            // 1. Cortiça flutua
+            if (selectCork === 'flutua') {
+                badgeCork.textContent = '✅';
+                currentLevelScore += 50;
+            } else {
+                badgeCork.textContent = '❌';
+                allCorrect = false;
+            }
+
+            // 2. Pedra afunda
+            if (selectRock === 'afunda') {
+                badgeRock.textContent = '✅';
+                currentLevelScore += 50;
+            } else {
+                badgeRock.textContent = '❌';
+                allCorrect = false;
+            }
+
+            // 3. Clipe é atraído
+            if (selectMagnet === 'sim') {
+                badgeMagnet.textContent = '✅';
+                currentLevelScore += 50;
+            } else {
+                badgeMagnet.textContent = '❌';
+                allCorrect = false;
+            }
+
+            // 4. Lápis de madeira não é atraído
+            if (selectPencil === 'nao') {
+                badgePencil.textContent = '✅';
+                currentLevelScore += 50;
+            } else {
+                badgePencil.textContent = '❌';
+                allCorrect = false;
+            }
+
+            if (allCorrect) {
+                playSound('success');
+                score = currentLevelScore;
+                currentScoreSpan.textContent = score;
+                document.getElementById('feedback-l1').innerHTML = "<span class='text-green-600'>✨ Incrível! Todas as respostas estão certas!</span>";
+                document.getElementById('btn-next-level').classList.remove('hidden');
+            } else {
+                playSound('error');
+                document.getElementById('feedback-l1').innerHTML = "<span class='text-red-500'>⚠️ Algumas conclusões estão erradas. Tenta de novo!</span>";
+            }
+        }
+
+        // Sistema de Validação - Nível 2
+        function checkLevel2() {
+            const selectSugar = document.getElementById('sel-sugar').value;
+            const selectSand = document.getElementById('sel-sand').value;
+            const selectGlass = document.getElementById('sel-glass').value;
+            const selectPaper = document.getElementById('sel-paper').value;
+
+            const badgeSugar = document.getElementById('badge-sugar');
+            const badgeSand = document.getElementById('badge-sand');
+            const badgeGlass = document.getElementById('badge-glass');
+            const badgePaper = document.getElementById('badge-paper');
+
+            let allCorrect = true;
+            let currentLevelScore = 200; // Começa com o acumulado do Nível 1
+
+            // 5. Açúcar dissolve-se
+            if (selectSugar === 'dissolve') {
+                badgeSugar.textContent = '✅';
+                currentLevelScore += 50;
+            } else {
+                badgeSugar.textContent = '❌';
+                allCorrect = false;
+            }
+
+            // 6. Areia não se dissolve
+            if (selectSand === 'nao-dissolve') {
+                badgeSand.textContent = '✅';
+                currentLevelScore += 50;
+            } else {
+                badgeSand.textContent = '❌';
+                allCorrect = false;
+            }
+
+            // 7. Vidro é transparente
+            if (selectGlass === 'transparente') {
+                badgeGlass.textContent = '✅';
+                currentLevelScore += 50;
+            } else {
+                badgeGlass.textContent = '❌';
+                allCorrect = false;
+            }
+
+            // 8. Cartolina é opaca
+            if (selectPaper === 'opaco') {
+                badgePaper.textContent = '✅';
+                currentLevelScore += 50;
+            } else {
+                badgePaper.textContent = '❌';
+                allCorrect = false;
+            }
+
+            if (allCorrect) {
+                playSound('perfect');
+                score = currentLevelScore;
+                currentScoreSpan.textContent = score;
+                document.getElementById('feedback-l2').innerHTML = "<span class='text-green-600'>✨ Fantástico! Tudo correto! Concluíste o laboratório!</span>";
+                document.getElementById('btn-finish').classList.remove('hidden');
+            } else {
+                playSound('error');
+                document.getElementById('feedback-l2').innerHTML = "<span class='text-red-500'>⚠️ Tenta outra vez para acertar em todas!</span>";
+            }
+        }
+
+        // Transições e Controlo do Fluxo
+        function startLevel2() {
+            level1.classList.add('hidden');
+            level2.classList.remove('hidden');
+            dotL1.classList.remove('bg-emerald-500');
+            dotL1.classList.add('bg-emerald-200');
+            dotL2.classList.remove('bg-gray-300');
+            dotL2.classList.add('bg-emerald-500');
+            playSound('click');
+        }
+
+        function finishGame() {
+            level2.classList.add('hidden');
+            successScreen.classList.remove('hidden');
+            finalScoreSpan.textContent = score;
+        }
+
+        function restartGame() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
