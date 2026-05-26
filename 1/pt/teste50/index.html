@@ -15,15 +15,45 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg-page); height: 100dvh; width: 100vw; overflow: hidden; display: flex; flex-direction: column; opacity: 0; transition: opacity 0.15s ease-in; }
         
-        header { height: var(--header-h); background: var(--bg-header); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 2500; flex-shrink: 0; box-shadow: 0px 4px 15px rgba(0,0,0,0.05); position: relative; }
+        /* Permitir scroll no body se necessário, mas evitar scroll horizontal */
+        body { 
+            background-color: var(--bg-page); 
+            height: 100dvh; width: 100vw; 
+            overflow-x: hidden; 
+            overflow-y: auto; 
+            display: flex; 
+            flex-direction: column; 
+            opacity: 0; 
+            transition: opacity 0.15s ease-in; 
+        }
+        
+        header { 
+            height: var(--header-h); 
+            background: var(--bg-header); 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 0 20px; 
+            z-index: 2500; 
+            flex-shrink: 0; 
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.05); 
+            position: relative; 
+        }
+
+        /* ESCONDER HEADER EM MOBILE LANDSCAPE (Ecrãs com altura pequena) */
+        @media (max-height: 500px) and (orientation: landscape) {
+            header { display: none !important; }
+            :root { --header-h: 0px; }
+            .game-container { padding: 5px !important; }
+            .game-card { border-radius: 15px !important; }
+        }
+
         .logo-center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; pointer-events: none; white-space: nowrap; }
         .logo-center img { height: 45px; width: auto; }
         .logo-text h1 { font-size: 16px; color: var(--primary-blue); font-weight: 900; text-transform: uppercase; line-height: 0.9; }
         .logo-text p { font-size: 8px; color: #88a; font-weight: 700; text-transform: uppercase; }
 
-        /* MENU HAMBURGUER */
         .hamburger-btn { font-size: 26px; color: var(--primary-blue); cursor: pointer; padding: 5px; }
         .menu-dropdown { position: absolute; top: 65px; left: 15px; display: none; flex-direction: column; gap: 6px; z-index: 3000; width: 200px; }
         .menu-item { display: flex; align-items: center; gap: 12px; padding: 10px 15px; background: white; border-radius: 12px; box-shadow: 2px 4px 10px rgba(0,0,0,0.1); text-decoration: none; color: var(--text-grey); font-weight: 700; font-size: 0.85rem; }
@@ -32,16 +62,51 @@
         .menu-item-voltar { background: var(--primary-blue) !important; color: white !important; }
         .menu-item-voltar img { filter: brightness(0) invert(1); }
 
-        /* VOLTAR - MODIFICADO: MOBILE SEMPRE VISÍVEL, HEADER SEMPRE OCULTO */
         .btn-voltar-header { display: none !important; }
         .btn-voltar-mobile { display: flex; align-items: center; text-decoration: none; padding: 5px; z-index: 3001; }
 
-        .game-container { flex: 1; display: flex; justify-content: center; align-items: center; padding: 15px; background-color: var(--bg-container); overflow: hidden; }
-        .game-card { background: var(--bg-card); width: 100%; max-width: 1000px; height: 100%; border-radius: 40px; box-shadow: var(--sombra-card); border: 4px solid var(--cor-borda-card); display: flex; flex-direction: column; padding: 15px; position: relative; overflow: hidden; }
+        .game-container { 
+            flex: 1; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 15px; 
+            background-color: var(--bg-container); 
+            overflow: hidden; /* Mantém o container fixo */
+        }
 
-        .screen-box { flex: 1; width: 100%; background: var(--bg-espaco-jogo); border: var(--borda-espaco-jogo); border-radius: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; position: relative; overflow: hidden; }
+        .game-card { 
+            background: var(--bg-card); 
+            width: 100%; 
+            max-width: 1000px; 
+            height: 100%; 
+            border-radius: 40px; 
+            box-shadow: var(--sombra-card); 
+            border: 4px solid var(--cor-borda-card); 
+            display: flex; 
+            flex-direction: column; 
+            padding: 15px; 
+            position: relative; 
+            overflow: hidden; 
+        }
 
-        /* BOTÃO JOGAR 100% */
+        /* Habilitar scroll interno nas telas se o conteúdo transbordar */
+        .screen-box { 
+            flex: 1; 
+            width: 100%; 
+            background: var(--bg-espaco-jogo); 
+            border: var(--borda-espaco-jogo); 
+            border-radius: 30px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 10px; 
+            position: relative; 
+            overflow-y: auto; /* Scroll vertical habilitado aqui */
+            -webkit-overflow-scrolling: touch;
+        }
+
         .btn-jogar-stretch { background: var(--primary-blue); color: white; border: none; border-radius: 15px; padding: 16px; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 0 var(--primary-dark); display: flex; justify-content: center; align-items: center; text-decoration: none; flex: 1; }
         .btn-jogar-stretch:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--primary-dark); }
 
@@ -50,7 +115,6 @@
         .badge-timer { background: #cbd9e6; color: var(--text-grey); }
         .badge-round { background: var(--primary-blue); }
 
-        /* RD PANEL */
         .rd-panel { position: fixed; bottom: -100%; left: 0; width: 100%; background: white; z-index: 4000; padding: 20px; border-radius: 25px 25px 0 0; transition: 0.4s; box-shadow: 0 -10px 30px rgba(0,0,0,0.15); max-height: 70vh; overflow-y: auto; }
         .rd-panel.active { bottom: 0; }
         #rd-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -61,9 +125,6 @@
         .screen { display: none; width: 100%; height: 100%; flex-direction: column; flex: 1; overflow: hidden; }
         .screen.active { display: flex !important; }
 
-        @media (max-width: 650px) { 
-            /* Media query simplificada: Botões não mudam mais de visibilidade aqui */
-        }
     </style>
 </head>
 <body>
@@ -98,9 +159,10 @@
                 </div>
             </div>
 
+            <!-- As seções agora herdam o scroll interno da screen-box se necessário -->
             <section class="screen active" id="scr-intro">
                 <div class="screen-box">
-                    <div id="intro-animation-container" style="flex:1; display:flex; align-items:center; justify-content:center; width:100%; min-height: 0;"></div>
+                    <div id="intro-animation-container" style="flex:1; display:flex; align-items:center; justify-content:center; width:100%; min-height: 200px;"></div>
                     <p id="intro-instr" style="font-weight: 800; color: var(--text-grey); text-align: center; margin-bottom: 20px; font-size: 1rem; width: 100%; padding: 0 20px;"></p>
                     
                     <div style="display:flex; width:100%; gap:15px; align-items:center; padding: 0 20px 20px;">
