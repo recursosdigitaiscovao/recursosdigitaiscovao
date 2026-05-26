@@ -9,30 +9,25 @@ const somAcerto = new Audio(JOGO_CONFIG.sons.acerto);
 const somErro = new Audio(JOGO_CONFIG.sons.erro);
 const somVitoria = new Audio(JOGO_CONFIG.sons.vitoria);
 
-// === 1. INICIALIZAÇÃO E TUTORIAL ===
+// === 1. INICIALIZAÇÃO ===
 window.startLogic = function() {
     const primeiraCat = Object.keys(JOGO_CATEGORIAS)[0];
     if (!categoriaAtual) categoriaAtual = primeiraCat;
     
     document.getElementById('intro-instr').innerText = JOGO_CATEGORIAS[categoriaAtual].descricao;
     
-    // CONFIGURAÇÃO DA BARRA DE STATUS: Trocar Timer pela Lâmpada de Ajuda
+    // BARRA DE STATUS: Lampada de Ajuda (sem cronómetro)
     const timerBadge = document.querySelector('.badge-timer');
     if (timerBadge) {
         timerBadge.innerHTML = `<img src="${JOGO_CONFIG.caminhoImg}lampada.png" style="height:30px; width:30px; cursor:pointer;" onclick="usarAjuda()">`;
         timerBadge.style.background = "transparent"; timerBadge.style.padding = "0";
     }
 
-    // Animação de introdução
     const container = document.getElementById('intro-animation-container');
     container.innerHTML = `
-        <div style="font-size: 80px; animation: bounce 2s infinite;">🧪</div>
-        <div style="font-weight: 900; color: var(--primary-blue); font-size: 1.2rem; margin-top: 10px; text-transform: uppercase;">Laboratório de Experiências</div>
+        <div style="font-size: 70px; animation: bounce 2s infinite;">🧪</div>
+        <div style="font-weight: 900; color: var(--primary-blue); font-size: 1.1rem; margin-top: 10px; text-transform: uppercase;">Laboratório de Experiências</div>
     `;
-};
-
-window.gerarIntroJogo = function() {
-    return JOGO_CATEGORIAS[categoriaAtual].descricao;
 };
 
 window.selecionarCategoria = function(key) {
@@ -56,15 +51,15 @@ function renderizarExperiencias() {
 
     let html = `
         <style>
-            .lab-outer { width: 100%; height: 100%; display: flex; flex-direction: column; padding: 10px; box-sizing: border-box; }
-            .exp-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 5px; }
-            .exp-card { background: white; border-radius: 20px; padding: 15px; display: flex; align-items: center; gap: 15px; border: 2px solid #f0f0f0; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
-            .exp-text { font-size: 1.1rem; font-weight: 800; color: #5d7082; flex: 1; line-height: 1.4; }
-            .exp-select { background: #f8fafc; border: 2.5px solid var(--primary-blue); border-radius: 10px; padding: 5px 10px; font-weight: 900; color: var(--primary-blue); cursor: pointer; outline: none; }
-            .check-btn-wrap { padding-top: 15px; display: flex; justify-content: center; }
-            .btn-verify { background: var(--primary-blue); color: white; padding: 16px 40px; border-radius: 25px; font-weight: 900; border: none; cursor: pointer; box-shadow: 0 6px 0 var(--primary-dark); font-size: 1.1rem; text-transform: uppercase; }
-            .btn-verify:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--primary-dark); }
-            .mark { font-size: 24px; min-width: 35px; text-align: center; }
+            .lab-outer { width: 100%; height: 100%; display: flex; flex-direction: column; padding: 10px; box-sizing: border-box; overflow: hidden; }
+            .exp-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 5px; }
+            .exp-card { background: white; border-radius: 18px; padding: 12px; display: flex; align-items: center; gap: 12px; border: 2px solid #f0f4f8; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+            .exp-text { font-size: 1rem; font-weight: 800; color: #5d7082; flex: 1; line-height: 1.3; }
+            .exp-select { background: #f8fafc; border: 2px solid var(--primary-blue); border-radius: 10px; padding: 4px 8px; font-weight: 900; color: var(--primary-blue); cursor: pointer; outline: none; font-size: 0.9rem; }
+            .check-btn-wrap { padding: 10px; display: flex; justify-content: center; flex-shrink: 0; }
+            .btn-verify { background: var(--primary-blue); color: white; padding: 14px 35px; border-radius: 20px; font-weight: 900; border: none; cursor: pointer; box-shadow: 0 5px 0 var(--primary-dark); font-size: 1rem; text-transform: uppercase; }
+            .btn-verify:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--primary-dark); }
+            .mark { font-size: 22px; min-width: 30px; text-align: center; }
         </style>
         <div class="lab-outer">
             <div class="exp-list">
@@ -74,7 +69,7 @@ function renderizarExperiencias() {
         const partes = item.texto.split('[[L]]');
         html += `
             <div class="exp-card" id="card-${item.id}">
-                <div style="font-size: 35px;">${item.icone}</div>
+                <div style="font-size: 32px;">${item.icone}</div>
                 <div class="exp-text">
                     ${partes[0]}
                     <select class="exp-select" id="sel-${item.id}">
@@ -101,8 +96,7 @@ function renderizarExperiencias() {
 window.validarLaboratorio = function() {
     if (!jogoAtivo) return;
     const catData = JOGO_CATEGORIAS[categoriaAtual];
-    let errosNestaTentativa = 0;
-    let acertosNestaTentativa = 0;
+    let eCount = 0; let aCount = 0;
 
     catData.itens.forEach(item => {
         const select = document.getElementById(`sel-${item.id}`);
@@ -110,24 +104,18 @@ window.validarLaboratorio = function() {
         const card = document.getElementById(`card-${item.id}`);
 
         if (select.value === item.certa) {
-            mark.innerText = "✅";
-            card.style.borderColor = "#7ed321";
-            acertosNestaTentativa++;
+            mark.innerText = "✅"; card.style.borderColor = "#7ed321"; aCount++;
         } else {
-            mark.innerText = "❌";
-            card.style.borderColor = "#ff5e5e";
-            errosNestaTentativa++;
+            mark.innerText = "❌"; card.style.borderColor = "#ff5e5e"; eCount++;
         }
     });
 
-    if (errosNestaTentativa === 0) {
-        acertos = acertosNestaTentativa;
-        somAcerto.play();
+    if (eCount === 0) {
+        acertos = aCount; somAcerto.play();
         document.getElementById('hits-val').innerText = acertos;
-        setTimeout(finalizarJogo, 1200);
+        setTimeout(finalizarJogo, 1000);
     } else {
-        somErro.play();
-        erros += errosNestaTentativa;
+        somErro.play(); erros += eCount;
         document.getElementById('miss-val').innerText = erros;
     }
 };
@@ -135,34 +123,22 @@ window.validarLaboratorio = function() {
 window.usarAjuda = function() {
     if (!jogoAtivo || !ajudaDisponivel) return;
     const catData = JOGO_CATEGORIAS[categoriaAtual];
-    
-    // Procura a primeira lacuna vazia ou errada
     for (let item of catData.itens) {
         const select = document.getElementById(`sel-${item.id}`);
         if (select.value !== item.certa) {
-            ajudaDisponivel = false;
-            ajudasUtilizadas++;
+            ajudaDisponivel = false; ajudasUtilizadas++;
             select.value = item.certa;
             select.style.background = "#fff5e6";
-            select.style.borderColor = "#ff9800";
-            
-            setTimeout(() => {
-                select.style.background = "#f8fafc";
-                select.style.borderColor = "var(--primary-blue)";
-                ajudaDisponivel = true;
-            }, 1000);
+            setTimeout(() => { select.style.background = "#f8fafc"; ajudaDisponivel = true; }, 1000);
             break;
         }
     }
 };
 
-// === 3. ECRÃ DE RESULTADOS (PADRÃO REQUISITADO) ===
+// === 3. ECRÃ DE RESULTADOS COMPACTO ===
 function finalizarJogo() {
-    jogoAtivo = false;
-    somVitoria.play();
-    
-    const totalPossivel = JOGO_CATEGORIAS[categoriaAtual].itens.length;
-    const perc = Math.round((acertos / totalPossivel) * 100);
+    jogoAtivo = false; somVitoria.play();
+    const perc = Math.round((acertos / JOGO_CATEGORIAS[categoriaAtual].itens.length) * 100);
     const rel = JOGO_CONFIG.relatorios.find(r => perc >= r.min && perc <= r.max);
     
     document.getElementById('scr-game').classList.remove('active');
@@ -171,19 +147,22 @@ function finalizarJogo() {
     document.getElementById('status-bar').style.display = 'none';
 
     resScreen.innerHTML = `
-        <div class="screen-box" style="justify-content: center; padding: 20px; display: flex !important;">
+        <div class="screen-box" style="justify-content: center; padding: 15px; display: flex !important; overflow-y: auto;">
             <style>
                 .res-container { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 450px; margin:auto; }
-                .res-trophy { height: 120px; margin-bottom: 10px; object-fit: contain; }
-                .res-msg { color: var(--primary-blue); font-weight: 900; font-size: 2.2rem; margin-bottom: 25px; text-align: center; line-height: 1; }
-                .res-stats-row { display: flex; gap: 15px; margin-bottom: 30px; width: 100%; justify-content: center; }
-                .stat-box { background: white; border-radius: 25px; width: 105px; height: 105px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
-                .stat-val { font-size: 1.8rem; font-weight: 900; margin-bottom: 2px; }
-                .stat-lab { font-size: 0.65rem; font-weight: 900; color: #88a; text-transform: uppercase; letter-spacing: 0.5px; }
-                .res-actions { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 320px; }
-                .btn-res { height: 60px; border-radius: 30px; display: flex; align-items: center; justify-content: center; gap: 15px; font-weight: 900; font-size: 1.1rem; text-decoration: none; cursor: pointer; transition: 0.2s; border: none; }
-                .btn-redo { background: var(--primary-blue); color: white; box-shadow: 0 6px 0 var(--primary-dark); }
-                .btn-redo:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--primary-dark); }
+                .res-trophy { height: 100px; margin-bottom: 5px; object-fit: contain; }
+                .res-msg { color: var(--primary-blue); font-weight: 900; font-size: 1.8rem; margin-bottom: 15px; text-align: center; line-height: 1.1; }
+                
+                .res-stats-row { display: flex; gap: 12px; margin-bottom: 25px; width: 100%; justify-content: center; }
+                .stat-box { background: white; border-radius: 22px; width: 90px; height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0,0,0,0.05); border: 1px solid #f0f4f8; }
+                .stat-val { font-size: 1.6rem; font-weight: 900; margin-bottom: 2px; }
+                .stat-lab { font-size: 0.6rem; font-weight: 900; color: #88a; text-transform: uppercase; letter-spacing: 0.5px; }
+                
+                .res-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; }
+                .btn-res { height: 48px; border-radius: 30px; display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 900; font-size: 1rem; text-decoration: none; cursor: pointer; transition: 0.2s; border: none; }
+                
+                .btn-redo { background: var(--primary-blue); color: white; box-shadow: 0 5px 0 var(--primary-dark); }
+                .btn-redo:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--primary-dark); }
                 .btn-outline { background: white; color: var(--primary-blue); border: 3px solid var(--primary-blue); }
                 .btn-exit { background: #e2e8f0; color: #64748b; }
             </style>
