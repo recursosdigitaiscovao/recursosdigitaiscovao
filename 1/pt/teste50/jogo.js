@@ -1,9 +1,8 @@
 let acertos = 0;
 let erros = 0;
 let ajudasUtilizadas = 0;
-let rondaAtual = 0;
-let categoriaAtual = "fisica";
-let perguntasRonda = [];
+let categoriaAtual = "nivel1";
+let perguntasSorteio = [];
 let jogoAtivo = false;
 let ajudaDisponivel = true;
 
@@ -16,7 +15,7 @@ window.startLogic = function() {
     const primeiraCat = Object.keys(JOGO_CATEGORIAS)[0];
     if (!categoriaAtual) categoriaAtual = primeiraCat;
     
-    // BARRA DE STATUS: Lampada de Ajuda
+    // BARRA DE STATUS: Lâmpada de Ajuda
     const timerBadge = document.querySelector('.badge-timer');
     if (timerBadge) {
         timerBadge.innerHTML = `<img src="${JOGO_CONFIG.caminhoImg}lampada.png" style="height:30px; width:30px; cursor:pointer;" onclick="usarAjuda()">`;
@@ -25,8 +24,8 @@ window.startLogic = function() {
 
     const container = document.getElementById('intro-animation-container');
     container.innerHTML = `
-        <div style="font-size: 80px; animation: bounce 2s infinite;">🧪</div>
-        <div style="font-weight: 900; color: var(--primary-blue); font-size: 1.3rem; margin-top: 15px; text-transform: uppercase;">Laboratório Científico</div>
+        <div style="font-size: clamp(60px, 15vh, 100px); animation: bounce 2s infinite;">🧪</div>
+        <div style="font-weight: 900; color: var(--primary-blue); font-size: clamp(1rem, 3vh, 1.5rem); margin-top: 15px; text-transform: uppercase;">Laboratório Científico</div>
     `;
     
     if(document.getElementById('intro-instr')) 
@@ -39,159 +38,155 @@ window.selecionarCategoria = function(key) {
         document.getElementById('intro-instr').innerText = JOGO_CATEGORIAS[key].descricao;
 };
 
-// === 2. MOTOR DO JOGO (POR RONDAS) ===
+// === 2. MOTOR DO JOGO ===
 window.initGame = function() {
-    acertos = 0; erros = 0; ajudasUtilizadas = 0; rondaAtual = 0; jogoAtivo = true;
+    acertos = 0; erros = 0; ajudasUtilizadas = 0; jogoAtivo = true;
     
-    // Seleciona as perguntas da categoria
-    const basePerguntas = JOGO_CATEGORIAS[categoriaAtual].itens;
-    // Se houver poucas perguntas, repete-as aleatoriamente até ter 10, ou usa as que existem
-    perguntasRonda = [...basePerguntas].sort(() => 0.5 - Math.random());
-    if (perguntasRonda.length > 10) perguntasRonda = perguntasRonda.slice(0, 10);
+    // Sorteia 4 das 30 perguntas disponíveis
+    const base = JOGO_CATEGORIAS[categoriaAtual].itens;
+    perguntasSorteio = [...base].sort(() => 0.5 - Math.random()).slice(0, 4);
 
     document.getElementById('hits-val').innerText = "0";
     document.getElementById('miss-val').innerText = "0";
+    document.getElementById('round-val').innerText = "Fase Única";
     
-    mostrarPergunta();
+    renderizarJogo();
 };
 
-function mostrarPergunta() {
+function renderizarJogo() {
     const container = document.getElementById('game-main-content');
-    const item = perguntasRonda[rondaAtual];
-    const totalRondas = perguntasRonda.length;
     
-    document.getElementById('round-val').innerText = `${rondaAtual + 1} / ${totalRondas}`;
-
-    const partes = item.texto.split('[[L]]');
-
-    container.innerHTML = `
+    let html = `
         <style>
-            .exp-wrapper { 
+            .lab-grid { 
                 width: 100%; height: 100%; display: flex; flex-direction: column; 
-                align-items: center; justify-content: center; padding: 10px; box-sizing: border-box; 
+                gap: clamp(5px, 1vh, 15px); padding: 5px; box-sizing: border-box; overflow: hidden;
             }
-            /* Card que escala conforme o monitor */
-            .exp-main-card {
-                background: white; width: 95%; max-width: 700px;
-                padding: clamp(20px, 5vh, 40px); border-radius: 35px;
-                border: 4px dashed var(--primary-blue);
-                display: flex; flex-direction: column; align-items: center; gap: 25px;
-                box-shadow: 0 15px 35px rgba(0,0,0,0.05);
-                animation: slideIn 0.5s ease-out;
+            .exp-card { 
+                background: white; border-radius: clamp(15px, 3vh, 25px); 
+                padding: clamp(8px, 2vh, 20px); flex: 1; display: flex; align-items: center; 
+                gap: clamp(10px, 2vw, 25px); border: 2px solid #f0f4f8; 
+                box-shadow: 0 4px 10px rgba(0,0,0,0.02); transition: 0.3s;
             }
-            .exp-icon { font-size: clamp(60px, 15vh, 100px); transition: 0.3s; }
-            .exp-sentence { 
-                font-size: clamp(1.2rem, 3.5vh, 2.2rem); 
-                font-weight: 800; color: #5d7082; text-align: center; line-height: 1.6;
+            .exp-icon { font-size: clamp(30px, 6vh, 60px); flex-shrink: 0; }
+            .exp-text { 
+                font-size: clamp(0.9rem, 2.8vh, 1.8rem); 
+                font-weight: 800; color: #5d7082; flex: 1; line-height: 1.3;
             }
             .exp-select { 
-                background: #f8fafc; border: 3px solid var(--primary-blue); 
-                border-radius: 15px; padding: 5px 15px; font-weight: 900; 
+                background: #f8fafc; border: 2px solid var(--primary-blue); 
+                border-radius: 10px; padding: 2px 8px; font-weight: 900; 
                 color: var(--primary-blue); cursor: pointer; outline: none;
-                font-size: inherit; vertical-align: middle;
+                font-size: 0.9em; vertical-align: middle;
             }
-            .btn-check-round { 
-                background: var(--primary-blue); color: white; padding: 18px 50px; 
-                border-radius: 30px; font-weight: 900; border: none; cursor: pointer; 
-                box-shadow: 0 6px 0 var(--primary-dark); font-size: 1.2rem; 
-                text-transform: uppercase; transition: 0.1s;
+            .btn-verify-all { 
+                background: var(--primary-blue); color: white; 
+                padding: clamp(10px, 2.5vh, 20px) 40px; border-radius: 30px; 
+                font-weight: 900; border: none; cursor: pointer; 
+                box-shadow: 0 5px 0 var(--primary-dark); font-size: 1.1rem; 
+                text-transform: uppercase; margin: 5px auto; flex-shrink: 0;
             }
-            .btn-check-round:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--primary-dark); }
+            .btn-verify-all:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--primary-dark); }
+            .status-icon { font-size: 20px; width: 30px; text-align: center; }
             
-            @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-            
-            /* Ajuste Vertical Mobile */
-            @media (max-width: 500px) {
-                .exp-main-card { padding: 20px; width: 98%; }
-                .btn-check-round { width: 100%; padding: 15px; }
+            @media (max-width: 600px) {
+                .exp-card { gap: 10px; padding: 10px; }
+                .exp-text { line-height: 1.2; }
             }
         </style>
-        <div class="exp-wrapper">
-            <div class="exp-main-card" id="current-card">
+        <div class="lab-grid">
+    `;
+
+    perguntasSorteio.forEach((item, qIdx) => {
+        // Divide o texto pelas lacunas [[L]]
+        const partes = item.texto.split('[[L]]');
+        let textoFinal = partes[0];
+        
+        // Constrói o texto com os selects
+        for (let i = 0; i < item.certa.length; i++) {
+            const opcoes = item.opcoes.length > 2 ? item.opcoes[i] : item.opcoes;
+            textoFinal += `
+                <select class="exp-select" id="q-${qIdx}-l-${i}">
+                    <option value="">...</option>
+                    ${opcoes.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                </select>
+                ${partes[i+1] || ""}
+            `;
+        }
+
+        html += `
+            <div class="exp-card" id="card-${qIdx}">
                 <div class="exp-icon">${item.icone}</div>
-                <div class="exp-sentence">
-                    ${partes[0]}
-                    <select class="exp-select" id="user-choice">
-                        <option value="">...</option>
-                        ${item.opcoes.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
-                    </select>
-                    ${partes[1]}
-                </div>
-                <button class="btn-check-round" onclick="verificarRonda()">Verificar ✔️</button>
+                <div class="exp-text">${textoFinal}</div>
+                <div class="status-icon" id="mark-${qIdx}">❓</div>
             </div>
+        `;
+    });
+
+    html += `
+            <button class="btn-verify-all" onclick="validarTudo()">Verificar Laboratório ✔️</button>
         </div>
     `;
+    container.innerHTML = html;
 }
 
-window.verificarRonda = function() {
+window.validarTudo = function() {
     if (!jogoAtivo) return;
-    const item = perguntasRonda[rondaAtual];
-    const select = document.getElementById('user-choice');
-    const card = document.getElementById('current-card');
-    
-    if (select.value === "") return; // Forçar escolha
+    let acertosNestaSessao = 0;
+    let errosNestaSessao = 0;
 
-    if (select.value === item.certa) {
-        acertos++;
-        somAcerto.play();
-        card.style.borderColor = "#7ed321";
-        card.style.background = "#f0fff4";
-        jogoAtivo = false;
-        
-        setTimeout(() => {
-            rondaAtual++;
-            if (rondaAtual < perguntasRonda.length) {
-                jogoAtivo = true;
-                mostrarPergunta();
-            } else {
-                finalizarJogo();
-            }
-        }, 1200);
-    } else {
-        erros++;
-        somErro.play();
-        card.style.borderColor = "#ff5e5e";
-        // Efeito de abanar o card no erro
-        card.animate([
-            { transform: 'translateX(0px)' },
-            { transform: 'translateX(-10px)' },
-            { transform: 'translateX(10px)' },
-            { transform: 'translateX(0px)' }
-        ], { duration: 300 });
-        
-        setTimeout(() => { card.style.borderColor = "var(--primary-blue)"; }, 800);
-    }
-    
+    perguntasSorteio.forEach((item, qIdx) => {
+        let questaoCorreta = true;
+        for (let i = 0; i < item.certa.length; i++) {
+            const val = document.getElementById(`q-${qIdx}-l-${i}`).value;
+            if (val !== item.certa[i]) questaoCorreta = false;
+        }
+
+        const mark = document.getElementById(`mark-${qIdx}`);
+        const card = document.getElementById(`card-${qIdx}`);
+        if (questaoCorreta) {
+            mark.innerText = "✅"; card.style.borderColor = "#7ed321"; acertosNestaSessao++;
+        } else {
+            mark.innerText = "❌"; card.style.borderColor = "#ff5e5e"; errosNestaSessao++;
+        }
+    });
+
+    acertos = acertosNestaSessao;
+    erros += errosNestaSessao;
     document.getElementById('hits-val').innerText = acertos;
     document.getElementById('miss-val').innerText = erros;
+
+    if (acertosNestaSessao === 4) {
+        somAcerto.play();
+        setTimeout(finalizarJogo, 1200);
+    } else {
+        somErro.play();
+    }
 };
 
 window.usarAjuda = function() {
     if (!jogoAtivo || !ajudaDisponivel) return;
-    const item = perguntasRonda[rondaAtual];
-    const select = document.getElementById('user-choice');
+    ajudaDisponivel = false; ajudasUtilizadas++;
     
-    ajudaDisponivel = false;
-    ajudasUtilizadas++;
-    
-    select.value = item.certa;
-    select.style.background = "#fff5e6";
-    select.style.borderColor = "#ff9800";
-    
-    setTimeout(() => {
-        select.style.background = "#f8fafc";
-        select.style.borderColor = "var(--primary-blue)";
-        ajudaDisponivel = true;
-    }, 1200);
+    // Procura a primeira lacuna vazia ou errada para preencher
+    for (let q = 0; q < perguntasSorteio.length; q++) {
+        let item = perguntasSorteio[q];
+        for (let l = 0; q < item.certa.length; l++) {
+            let el = document.getElementById(`q-${q}-l-${l}`);
+            if (el && el.value !== item.certa[l]) {
+                el.value = item.certa[l];
+                el.style.backgroundColor = "#fff5e6";
+                setTimeout(() => { el.style.backgroundColor = ""; ajudaDisponivel = true; }, 1000);
+                return;
+            }
+        }
+    }
 };
 
-// === 3. ECRÃ DE RESULTADOS (DESIGN PADRÃO CORRIGIDO) ===
 function finalizarJogo() {
-    jogoAtivo = false;
-    somVitoria.play();
-    
-    const perc = Math.round((acertos / perguntasRonda.length) * 100);
-    const rel = JOGO_CONFIG.relatorios.find(r => perc >= r.min && perc <= r.max);
+    jogoAtivo = false; somVitoria.play();
+    const perc = Math.round((acertos / 4) * 100);
+    let rank = JOGO_CONFIG.relatorios.find(r => perc >= r.min && perc <= r.max);
     
     document.getElementById('scr-game').classList.remove('active');
     const resScreen = document.getElementById('scr-result');
@@ -200,34 +195,17 @@ function finalizarJogo() {
 
     resScreen.innerHTML = `
         <div class="screen-box" style="justify-content: center; padding: 20px; display: flex !important;">
-            <style>
-                .res-container { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 450px; margin:auto; }
-                .res-trophy { height: 110px; margin-bottom: 10px; object-fit: contain; }
-                .res-msg { color: var(--primary-blue); font-weight: 900; font-size: 2rem; margin-bottom: 25px; text-align: center; line-height: 1; }
-                .res-stats-row { display: flex; gap: 15px; margin-bottom: 30px; width: 100%; justify-content: center; }
-                .stat-box { background: white; border-radius: 25px; width: 100px; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
-                .stat-val { font-size: 1.8rem; font-weight: 900; margin-bottom: 2px; }
-                .stat-lab { font-size: 0.65rem; font-weight: 900; color: #88a; text-transform: uppercase; letter-spacing: 0.5px; }
-                .res-actions { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 340px; }
-                .btn-res { height: 55px; border-radius: 30px; display: flex; align-items: center; justify-content: center; gap: 15px; font-weight: 900; font-size: 1.1rem; text-decoration: none; cursor: pointer; transition: 0.2s; border: none; }
-                .btn-redo { background: var(--primary-blue); color: white; box-shadow: 0 6px 0 var(--primary-dark); }
-                .btn-redo:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--primary-dark); }
-                .btn-outline { background: white; color: var(--primary-blue); border: 3px solid var(--primary-blue); }
-                .btn-exit { background: #e2e8f0; color: #64748b; }
-            </style>
-            <div class="res-container">
-                <img src="${JOGO_CONFIG.caminhoImg}${rel.img}" class="res-trophy">
-                <h1 class="res-msg">${rel.titulo}</h1>
-                <div class="res-stats-row">
-                    <div class="stat-box"><span class="stat-val" style="color: #7ed321;">${acertos}</span><span class="stat-lab">Certos</span></div>
-                    <div class="stat-box"><span class="stat-val" style="color: #ff5e5e;">${erros}</span><span class="stat-lab">Errados</span></div>
-                    <div class="stat-box"><span class="stat-val" style="color: #ff9f43;">${ajudasUtilizadas}</span><span class="stat-lab">Ajudas</span></div>
+            <div style="display:flex; flex-direction:column; align-items:center; width:100%; max-width:450px; margin:auto;">
+                <img src="${JOGO_CONFIG.caminhoImg}${rank.img}" style="width:120px; margin-bottom:10px;">
+                <h1 style="color:var(--primary-blue); font-weight:900; font-size:2.2rem; margin:15px 0; text-align:center; line-height:1;">${rank.titulo}</h1>
+                <div style="display:flex; gap:12px; margin-bottom:30px; width:100%; justify-content:center;">
+                    <div style="background:white; border-radius:20px; width:100px; height:100px; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border:1px solid #f0f0f0;"><span style="font-size:1.8rem; font-weight:900; color:#7ed321;">${acertos}</span><span style="font-size:0.6rem; font-weight:900; color:#88a; text-transform:uppercase;">Certos</span></div>
+                    <div style="background:white; border-radius:20px; width:100px; height:100px; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border:1px solid #f0f0f0;"><span style="font-size:1.8rem; font-weight:900; color:#ff5e5e;">${erros}</span><span style="font-size:0.6rem; font-weight:900; color:#88a; text-transform:uppercase;">Errados</span></div>
+                    <div style="background:white; border-radius:20px; width:100px; height:100px; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border:1px solid #f0f0f0;"><span style="font-size:1.8rem; font-weight:900; color:#ff9f43;">${ajudasUtilizadas}</span><span style="font-size:0.6rem; font-weight:900; color:#88a; text-transform:uppercase;">Ajudas</span></div>
                 </div>
-                <div class="res-actions">
-                    <button class="btn-res btn-redo" onclick="location.reload()"><i class="fas fa-redo"></i> JOGAR DE NOVO</button>
-                    <button class="btn-res btn-outline" onclick="openRDMenu()"><i class="fas fa-chart-line"></i> OUTRO NÍVEL</button>
-                    <a href="${JOGO_CONFIG.linkVoltar}" class="btn-res btn-exit"><i class="fas fa-sign-out-alt"></i> SAIR</a>
-                </div>
+                <button style="height:60px; border-radius:30px; font-size:1.2rem; width:100%; max-width:320px; background:var(--primary-blue); color:white; border:none; box-shadow:0 6px 0 var(--primary-dark); font-weight:900; cursor:pointer;" onclick="location.reload()"><i class="fas fa-redo"></i> JOGAR DE NOVO</button>
+                <button style="height:60px; border-radius:30px; font-size:1.1rem; background:white; color:var(--primary-blue); border:3px solid var(--primary-blue); margin: 12px 0; width:100%; max-width:320px; font-weight:900; cursor:pointer;" onclick="openRDMenu()"><i class="fas fa-chart-line"></i> OUTRO NÍVEL</button>
+                <a href="${JOGO_CONFIG.linkVoltar}" style="height:60px; border-radius:30px; font-size:1.1rem; background:#e2e8f0; color:#64748b; text-decoration:none; display:flex; align-items:center; justify-content:center; width:100%; max-width:320px; font-weight:900;"><i class="fas fa-sign-out-alt"></i> SAIR</a>
             </div>
         </div>
     `;
