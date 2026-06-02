@@ -2,7 +2,6 @@ const JOGO_CATEGORIAS = {
     nivel1: {
         nome: "Prática no Tanque",
         descricao: "Arrasta os objetos para o sítio certo: à superfície se flutuam, ou ao fundo se afundam!",
-        imgCapa: "comida/maca.png",
         tipo: "drag",
         itens: [
             { nome: "Rolha de Cortiça", icone: "🪵", certa: "flutua" },
@@ -40,20 +39,38 @@ const JOGO_CATEGORIAS = {
     nivel2: {
         nome: "Conclusões do Laboratório",
         descricao: "Completa as conclusões sobre a flutuação dos materiais!",
-        imgCapa: "fisica.png",
         tipo: "select",
         itens: [
-            { texto: "A cortiça [[L]] porque é muito [[L]].", opcoes: [["flutua", "afunda"], ["leve", "pesada"]], certa: ["flutua", "leve"] },
-            { texto: "O metal na água [[L]] porque é [[L]].", opcoes: [["flutua", "afunda"], ["leve", "pesado"]], certa: ["afunda", "pesado"] },
-            { texto: "A madeira costuma [[L]] na água [[L]].", opcoes: [["flutuar", "afundar"], ["parada", "doce"]], certa: ["flutuar", "parada"] },
-            { texto: "O ferro é um material que [[L]] na [[L]].", opcoes: [["flutua", "afunda"], ["água", "nuvem"]], certa: ["afunda", "água"] },
-            { texto: "Uma pedra na água [[L]] até ao [[L]].", opcoes: [["sobe", "afunda"], ["fundo", "telhado"]], certa: ["afunda", "fundo"] },
-            { texto: "O plástico oco costuma [[L]] na [[L]].", opcoes: [["flutuar", "afundar"], ["superfície", "estrada"]], certa: ["flutuar", "superfície"] },
-            { texto: "Um prego de ferro [[L]] porque é [[L]].", opcoes: [["flutua", "afunda"], ["pesado", "leve"]], certa: ["afunda", "pesado"] },
-            { texto: "O barco de papel [[L]] enquanto estiver [[L]].", opcoes: [["flutua", "afunda"], ["seco", "molhado"]], certa: ["flutua", "seco"] },
-            { texto: "Uma pena de ave [[L]] porque é muito [[L]].", opcoes: [["flutua", "afunda"], ["leve", "pesada"]], certa: ["flutua", "leve"] },
-            { texto: "A moeda de metal [[L]] rapidamente no [[L]].", opcoes: [["flutua", "afunda"], ["tanque", "céu"]], certa: ["afunda", "tanque"] },
-            // ... (Podes adicionar mais até completar as 30 seguindo este padrão)
+            { icone: "🪵", texto: "A cortiça [[L]] porque é muito [[L]].", opcoes: [["flutua", "afunda"], ["leve", "pesada"]], certa: ["flutua", "leve"] },
+            { icone: "🪨", texto: "A pedra pesada [[L]] até chegar ao [[L]].", opcoes: [["flutua", "afunda"], ["fundo", "topo"]], certa: ["afunda", "fundo"] },
+            { icone: "⛵", texto: "O barco de papel [[L]] se estiver à [[L]].", opcoes: [["flutua", "afunda"], ["superfície", "deriva"]], certa: ["flutua", "superfície"] },
+            { icone: "⚓", texto: "A âncora de metal [[L]] porque é muito [[L]].", opcoes: [["flutua", "afunda"], ["pesada", "leve"]], certa: ["afunda", "pesada"] },
+            { icone: "🍂", texto: "A folha seca [[L]] porque é muito [[L]].", opcoes: [["flutua", "afunda"], ["leve", "pesada"]], certa: ["flutua", "leve"] },
+            { icone: "🪙", texto: "A moeda de metal [[L]] e vai para o [[L]].", opcoes: [["flutua", "afunda"], ["fundo", "topo"]], certa: ["afunda", "fundo"] },
+            { icone: "🎈", texto: "O balão cheio de ar [[L]] na [[L]].", opcoes: [["flutua", "afunda"], ["água", "nuvem"]], certa: ["flutua", "água"] },
+            { icone: "🔩", texto: "O prego de ferro [[L]] porque é [[L]].", opcoes: [["flutua", "afunda"], ["denso", "vazio"]], certa: ["afunda", "denso"] },
+            { icone: "🧽", texto: "A esponja leve [[L]] na parte de [[L]].", opcoes: [["flutua", "afunda"], ["cima", "baixo"]], certa: ["flutua", "cima"] },
+            { icone: "🧱", texto: "O tijolo de barro [[L]] porque é muito [[L]].", opcoes: [["flutua", "afunda"], ["pesado", "macio"]], certa: ["afunda", "pesado"] },
+            { icone: "🧊", texto: "O cubo de gelo [[L]] no topo da [[L]].", opcoes: [["flutua", "afunda"], ["água", "mesa"]], certa: ["flutua", "água"] },
+            { icone: "🔑", texto: "A chave de metal [[L]] rapidamente para o [[L]].", opcoes: [["flutua", "afunda"], ["fundo", "lado"]], certa: ["afunda", "fundo"] },
+            { icone: "🥢", texto: "O pau de madeira [[L]] porque a madeira [[L]].", opcoes: [["flutua", "afunda"], ["não afunda", "é densa"]], certa: ["flutua", "não afunda"] },
+            { icone: "🔮", texto: "O berlinde de vidro [[L]] porque é [[L]].", opcoes: [["flutua", "afunda"], ["maciço", "oco"]], certa: ["afunda", "maciço"] },
+            { icone: "🍼", texto: "A garrafa de plástico vazia [[L]] na [[L]].", opcoes: [["flutua", "afunda"], ["superfície", "profundeza"]], certa: ["flutua", "superfície"] },
+            { icone: "🥄", texto: "A colher de metal [[L]] porque é [[L]].", opcoes: [["flutua", "afunda"], ["pesada", "fina"]], certa: ["afunda", "pesada"] },
+            { icone: "🎾", texto: "A bola de ténis [[L]] porque tem [[L]] lá dentro.", opcoes: [["flutua", "afunda"], ["ar", "água"]], certa: ["flutua", "ar"] },
+            { icone: "✂️", texto: "A tesoura de aço [[L]] logo que toca na [[L]].", opcoes: [["flutua", "afunda"], ["água", "mão"]], certa: ["afunda", "água"] },
+            { icone: "🍎", texto: "A maçã costuma [[L]] porque é pouco [[L]].", opcoes: [["flutuar", "afundar"], ["densa", "doce"]], certa: ["flutuar", "densa"] },
+            { icone: "📎", texto: "O clipe de metal [[L]] e fica no [[L]].", opcoes: [["flutua", "afunda"], ["fundo", "alto"]], certa: ["afunda", "fundo"] },
+            { icone: "🥢", texto: "Um tronco grande [[L]] porque a madeira [[L]].", opcoes: [["flutua", "afunda"], ["não afunda", "pesa pouco"]], certa: ["flutua", "não afunda"] },
+            { icone: "🔨", texto: "O martelo de ferro [[L]] porque é muito [[L]].", opcoes: [["flutua", "afunda"], ["pesado", "comprido"]], certa: ["afunda", "pesado"] },
+            { icone: "🦆", texto: "O patinho de borracha [[L]] porque é [[L]].", opcoes: [["flutua", "afunda"], ["oco", "mole"]], certa: ["flutua", "oco"] },
+            { icone: "🧪", texto: "O tubo de ensaio [[L]] se estiver cheio de [[L]].", opcoes: [["flutua", "afunda"], ["água", "ar"]], certa: ["afunda", "água"] },
+            { icone: "🧴", texto: "A tampa de plástico [[L]] na [[L]].", opcoes: [["flutua", "afunda"], ["superfície", "areia"]], certa: ["flutua", "superfície"] },
+            { icone: "🍴", texto: "O garfo de metal [[L]] porque o metal [[L]].", opcoes: [["flutua", "afunda"], ["não flutua", "é leve"]], certa: ["afunda", "não flutua"] },
+            { icone: "🚣", texto: "O barco de madeira [[L]] no cimo da [[L]].", opcoes: [["flutua", "afunda"], ["água", "montanha"]], certa: ["flutua", "água"] },
+            { icone: "🧼", texto: "O sabonete novo [[L]] e vai para o [[L]].", opcoes: [["flutua", "afunda"], ["fundo", "ar"]], certa: ["afunda", "fundo"] },
+            { icone: "🪶", texto: "A pena leve [[L]] e nunca [[L]].", opcoes: [["flutua", "afunda"], ["afunda", "voa"]], certa: ["flutua", "afunda"] },
+            { icone: "🔋", texto: "A pilha gasta [[L]] porque o interior é [[L]].", opcoes: [["flutua", "afunda"], ["denso", "vazio"]], certa: ["afunda", "denso"] }
         ]
     }
 };
